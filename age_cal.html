@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Age Calculator</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background 0.5s;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      border-radius: 15px;
+      padding: 30px;
+      width: 400px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      text-align: center;
+      color: #fff;
+      transition: background 0.4s, color 0.4s;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    select {
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      margin: 5px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 12px 20px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #218838;
+      transform: scale(1.05);
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #result.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Dark mode */
+    .dark-mode {
+      background: linear-gradient(135deg, #141E30, #243B55);
+    }
+
+    .dark-mode .container {
+      background: rgba(20, 20, 20, 0.6);
+      color: #eee;
+    }
+
+    .toggle-btn {
+      margin-top: 15px;
+      padding: 8px 15px;
+      font-size: 14px;
+      background: #ff9800;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+      transition: 0.3s;
+    }
+
+    .toggle-btn:hover {
+      background: #e68900;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Age Calculator</h2>
+
+    <!-- DOB Dropdowns -->
+    <select id="day"></select>
+    <select id="month"></select>
+    <select id="year"></select>
+
+    <br>
+    <button onclick="calculateAge()">Calculate Age</button>
+    <p id="result"></p>
+    <button class="toggle-btn" onclick="toggleDarkMode()">🌙 Toggle Mode</button>
+  </div>
+
+  <script>
+    // Populate dropdowns
+    const daySelect = document.getElementById("day");
+    const monthSelect = document.getElementById("month");
+    const yearSelect = document.getElementById("year");
+
+    // Days
+    for (let i = 1; i <= 31; i++) {
+      daySelect.innerHTML += `<option value="${i}">${i}</option>`;
+    }
+
+    // Months
+    const months = ["January","February","March","April","May","June","July",
+                    "August","September","October","November","December"];
+    months.forEach((m, i) => {
+      monthSelect.innerHTML += `<option value="${i}">${m}</option>`;
+    });
+
+    // Years (1940 - current year)
+    const currentYear = new Date().getFullYear();
+    for (let y = currentYear; y >= 1940; y--) {
+      yearSelect.innerHTML += `<option value="${y}">${y}</option>`;
+    }
+
+    function calculateAge() {
+      const day = parseInt(daySelect.value);
+      const month = parseInt(monthSelect.value);
+      const year = parseInt(yearSelect.value);
+
+      const dob = new Date(year, month, day);
+      const today = new Date();
+
+      const result = document.getElementById("result");
+
+      if (dob > today) {
+        result.textContent = "⚠️ Date of Birth cannot be in the future!";
+        result.classList.add("show");
+        return;
+      }
+
+      let years = today.getFullYear() - dob.getFullYear();
+      let monthsDiff = today.getMonth() - dob.getMonth();
+      let daysDiff = today.getDate() - dob.getDate();
+
+      if (daysDiff < 0) {
+        monthsDiff--;
+        daysDiff += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+      }
+
+      if (monthsDiff < 0) {
+        years--;
+        monthsDiff += 12;
+      }
+
+      // Animate result
+      result.classList.remove("show");
+      setTimeout(() => {
+        result.innerHTML = `
+          🎂 You are <b>${years}</b> years, <b>${monthsDiff}</b> months, and <b>${daysDiff}</b> days old.
+        `;
+        result.classList.add("show");
+      }, 100);
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+    }
+  </script>
+
+</body>
+</html>
